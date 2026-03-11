@@ -205,3 +205,19 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# ── Project-specific ───────────────────────────────────
+# Model outputs and checkpoints
+outputs/
+models/
+model_registry/
+benchmark_results/
+
+# Data files
+data/
+
+# W&B
+wandb/
+
+# HuggingFace cache
+.cache/huggingface/

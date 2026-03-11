@@ -1,0 +1,33 @@
+# ── Training Image ──────────────────────────────────────
+# Multi-stage build for LLM fine-tuning
+FROM nvidia/cuda:12.1.1-devel-ubuntu22.04 AS base
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.10 python3.10-venv python3-pip git curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN ln -sf /usr/bin/python3.10 /usr/bin/python && \
+    ln -sf /usr/bin/pip3 /usr/bin/pip
+
+WORKDIR /app
+
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Copy source code
+COPY src/ ./src/
+COPY scripts/ ./scripts/
+COPY configs/ ./configs/
+COPY pyproject.toml .
+
+# Install the package
+RUN pip install --no-cache-dir -e .
+
+# Default entrypoint
+ENTRYPOINT ["python", "scripts/train.py"]
+CMD ["--config", "configs/training_config.yaml", "--data-config", "configs/data_config.yaml"]

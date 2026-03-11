@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: llm-config
+  labels:
+    app: llm-inference
+data:
+  INFERENCE_CONFIG: "/app/configs/inference_config.yaml"
+  API_HOST: "0.0.0.0"
+  API_PORT: "8000"
+  LOG_LEVEL: "info"
+  INFERENCE_ENGINE: "vllm"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: llm-config-files
+  labels:
+    app: llm-inference
+data:
+  inference_config.yaml: |
+    model:
+      path: "/models/llm"
+      name: "llm-fine-tuned"
+    engine:
+      type: "vllm"
+      vllm:
+        tensor_parallel_size: 1
+        gpu_memory_utilization: 0.85
+        max_model_len: 4096
+        dtype: "auto"
+    generation:
+      max_tokens: 512
+      temperature: 0.7
+      top_p: 0.9
+      top_k: 50
+      repetition_penalty: 1.1
+      stop_sequences:
+        - "</s>"
+        - "<|im_end|>"
+    server:
+      host: "0.0.0.0"
+      port: 8000
+      workers: 1

@@ -1,0 +1,63 @@
+# LLM Fine-Tune Deploy - Docker Compose
+# Multi-container orchestration for inference services
+
+version: "3.8"
+
+services:
+  # ── FastAPI + vLLM inference API ─────────────────────
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.serve
+    container_name: llm-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - model-data:/models
+      - ../configs:/app/configs:ro
+    environment:
+      - INFERENCE_CONFIG=/app/configs/inference_config.yaml
+      - HF_TOKEN=${HF_TOKEN}
+      - CUDA_VISIBLE_DEVICES=0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Triton Inference Server ──────────────────────────
+  triton:
+    image: nvcr.io/nvidia/tritonserver:24.01-py3
+    container_name: llm-triton
+    ports:
+      - "8001:8001"  # gRPC
+      - "8002:8002"  # HTTP
+      - "8003:8003"  # Metrics
+    volumes:
+      - ../triton:/models
+      - model-data:/model-weights
+    command: >
+      tritonserver
+      --model-repository=/models
+      --strict-model-config=false
+      --log-verbose=1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  model-data:
+    driver: local

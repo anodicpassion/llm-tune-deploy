@@ -1,0 +1,43 @@
+# =====================================================
+# Dataset Configuration
+# =====================================================
+
+dataset:
+  # Source: "hub" for Hugging Face Hub, "local" for local files
+  source: "hub"
+
+  # Hugging Face Hub dataset
+  hub:
+    name: "tatsu-lab/alpaca"
+    split: "train"
+    subset: null               # Dataset config/subset name
+
+  # Local dataset (CSV, JSON, Parquet)
+  local:
+    path: "./data/train.json"
+    format: "json"             # json, csv, parquet
+
+  # Preprocessing
+  max_samples: null            # Limit samples (null = use all)
+  val_split: 0.1               # Validation split ratio
+  shuffle: true
+  seed: 42
+
+# Prompt template
+prompt:
+  template: "alpaca"           # alpaca, chatml, llama_chat, instruct, custom
+  custom_template: null        # Custom Jinja2 template string
+
+  # Column mapping (maps dataset columns to template fields)
+  column_mapping:
+    instruction: "instruction"
+    input: "input"
+    output: "output"
+    system: null               # System message column (optional)
+
+# Tokenization
+tokenization:
+  max_length: 2048
+  padding: "max_length"
+  truncation: true
+  add_eos_token: true

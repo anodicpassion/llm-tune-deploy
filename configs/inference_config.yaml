@@ -1,0 +1,49 @@
+# =====================================================
+# Inference Configuration
+# =====================================================
+
+# Model to serve
+model:
+  path: "./outputs/final_model"
+  name: "llm-fine-tuned"
+  revision: null
+
+# Inference engine
+engine:
+  type: "vllm"                 # vllm or triton
+
+  # vLLM settings
+  vllm:
+    tensor_parallel_size: 1
+    gpu_memory_utilization: 0.85
+    max_model_len: 4096
+    dtype: "auto"
+    quantization: null         # awq, gptq, squeezellm, or null
+    enforce_eager: false
+    swap_space: 4              # CPU swap space (GiB)
+
+  # Triton settings
+  triton:
+    server_url: "localhost:8001"
+    model_name: "llm_model"
+    model_version: "1"
+    protocol: "grpc"           # grpc or http
+
+# Generation defaults
+generation:
+  max_tokens: 512
+  temperature: 0.7
+  top_p: 0.9
+  top_k: 50
+  repetition_penalty: 1.1
+  stop_sequences:
+    - "</s>"
+    - "<|im_end|>"
+
+# API server
+server:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 1
+  cors_origins:
+    - "*"
